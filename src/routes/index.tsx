@@ -18,7 +18,6 @@ import {
   type TransferRide,
 } from "@/lib/route-finder";
 import { OPERATORS } from "@/lib/operators";
-import { estimateRideFare } from "@/lib/fare-estimate";
 
 type SearchParams = { from?: string; to?: string };
 
@@ -297,13 +296,7 @@ function Index() {
                         weather and delays.
                       </p>
                     </div>
-                    <TripMetrics
-                      km={best.distanceKm}
-                      min={best.durationMin}
-                      fareTk={estimateRideFare(best)}
-                      countUp
-                      className="shrink-0"
-                    />
+                    <TripMetrics km={best.distanceKm} min={best.durationMin} countUp className="shrink-0" />
                   </div>
                 )}
             </motion.div>
@@ -361,30 +354,6 @@ function Index() {
         <p className="mx-auto mt-16 max-w-xl text-center text-xs text-muted-foreground">
           Distances are estimated along the stops each bus passes. Travel times are normal estimates for typical Dhaka
           traffic, not live data, so your actual journey may be shorter or longer.
-        </p>
-        <p className="mx-auto mt-4 max-w-3xl text-center text-xs leading-relaxed text-muted-foreground">
-          Fare estimates are rounded to the nearest taka and use the approximate road distance: non-AC Dhaka city buses
-          Tk 2.70/km (minimum Tk 10), DTCA routes Tk 2.60/km (minimum Tk 10), and routes identified as minibuses Tk
-          2.60/km (minimum Tk 8). BusKoi uses the service labels in its route list; it does not estimate fares for
-          services marked AC or gas because their applicable fare category is not identified there. Rates effective 22
-          September 2026. See the{" "}
-          <a
-            href="https://brta.gov.bd/site/page/2c13b3f1-d5ec-4405-a146-825a14fb3877/Public-Bus-Fare-of-Dhaka-Metro"
-            target="_blank"
-            rel="noreferrer"
-            className="text-neon-cyan underline underline-offset-2"
-          >
-            BRTA Dhaka fare chart
-          </a>{" "}
-          and the <a
-            href="https://www.tbsnews.net/bangladesh/transport/city-bus-fares-rise-tk270km-long-route-fares-tk240-after-fuel-price-hike"
-            target="_blank"
-            rel="noreferrer"
-            className="text-neon-cyan underline underline-offset-2"
-          >
-            published rate notice
-          </a>
-          . These are estimates, not the bus&apos;s posted fare chart.
         </p>
       </main>
     </div>
