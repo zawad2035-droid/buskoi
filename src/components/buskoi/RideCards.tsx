@@ -12,18 +12,20 @@ import { RideTimeline } from "./RideTimeline";
 export function TripMetrics({
   km,
   min,
+  fareTk,
   tone = "cyan",
   countUp = false,
   className,
 }: {
   km: number;
   min: number;
+  fareTk?: number | null;
   tone?: "cyan" | "lime";
   countUp?: boolean;
   className?: string;
 }) {
   return (
-    <dl className={cn("grid grid-cols-2 gap-2 sm:min-w-56", className)}>
+    <dl className={cn("grid grid-cols-2 gap-2 sm:grid-cols-3 sm:min-w-56", className)}>
       <div className="rounded-xl border border-border bg-background/50 px-3 py-2">
         <dt className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
           <MapPin className="size-3" /> Distance
@@ -38,6 +40,20 @@ export function TripMetrics({
           <span className="ml-1 text-sm font-medium text-muted-foreground">km</span>
         </dd>
       </div>
+      {fareTk !== undefined && (
+        <div className="rounded-xl border border-border bg-background/50 px-3 py-2">
+          <dt className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground">Calculated fare</dt>
+          <dd
+            className={cn(
+              "mt-0.5 font-display font-bold",
+              fareTk === null ? "text-sm text-muted-foreground" : "text-xl text-neon-lime",
+            )}
+            title="Estimated from the published fare rate and approximate route distance."
+          >
+            {fareTk === null ? "Not rated" : `৳${fareTk.toFixed(2)}`}
+          </dd>
+        </div>
+      )}
       <div className="rounded-xl border border-border bg-background/50 px-3 py-2">
         <dt className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-widest text-muted-foreground">
           <Clock className="size-3" /> Est. time
@@ -149,6 +165,7 @@ function ExpandableCard({
 }
 
 export function DirectRideCard({ ride, index, fastest }: { ride: DirectRide; index: number; fastest: boolean }) {
+  const fare = estimateFare(ride.distanceKm, ride.bus.service, ride.bus.operator);
   return (
     <ExpandableCard
       index={index}
@@ -170,7 +187,7 @@ export function DirectRideCard({ ride, index, fastest }: { ride: DirectRide; ind
               </p>
             </div>
           </div>
-          <TripMetrics km={ride.distanceKm} min={ride.durationMin} />
+          <TripMetrics km={ride.distanceKm} min={ride.durationMin} fareTk={fare?.amountTk ?? null} />
         </div>
       }
       meta={
@@ -209,7 +226,12 @@ export function TransferRideCard({ ride, index }: { ride: TransferRide; index: n
               <span className="font-semibold text-neon-lime">{ride.changeAt}</span>
             </p>
           </div>
-          <TripMetrics km={ride.distanceKm} min={ride.durationMin} tone="lime" />
+          <TripMetrics
+            km={ride.distanceKm}
+            min={ride.durationMin}
+            fareTk={estimateRideFare(ride)}
+            tone="lime"
+          />
         </div>
       }
       meta={
